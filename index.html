@@ -1330,8 +1330,8 @@
           widths = [10, 12, 12];
         } else {
           if (!orders.length) return toast(`No orders on the ${label} tab to export`, 'bad');
-          rows = [['Full Name', 'Phone Number', 'Size']].concat(orders.map(o => [o.full_name || '', String(o.phone || ''), o.size || '']));
-          widths = [32, 18, 10];
+          rows = [['Full Name', 'Phone No', 'Jersey Name', 'Jersey No', 'Size']].concat(orders.map(o => [o.full_name || '', String(o.phone || ''), o.jersey_name || '', String(o.jersey_number ?? ''), o.size || '']));
+          widths = [32, 18, 20, 12, 10];
         }
 
         const d = new Date();
@@ -1408,4 +1408,4 @@
   </script>
 </body>
 
-</html> 
+</html>

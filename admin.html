@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>COMPS Admin · Euphoria 2027 Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --ink: #0b0a08;
+      --surface: #14120e;
+      --surface-2: #1c1812;
+      --paper: #efeae0;
+      --gold: #c9a24a;
+      --gold2: #e6c878;
+      --mute: #9b948a;
+      --line: rgba(201, 162, 74, .26);
+      --ok: #3fa66a;
+      --ok-bg: rgba(63, 166, 106, .14);
+      --bad: #e05a52;
+      --bad-bg: rgba(224, 90, 82, .14);
+      --warn: #e6b84c;
+      --warn-bg: rgba(230, 184, 76, .14);
+      --d: 'Big Shoulders Display', 'Impact', 'Arial Narrow', sans-serif;
+      --b: 'Newsreader', Georgia, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --ink: #f5f0e6;
+      --surface: #ebe4d5;
+      --surface-2: #e2d8c5;
+      --paper: #17130d;
+      --gold: #9c7a2b;
+      --gold2: #7d5f17;
+      --mute: #655d50;
+      --line: rgba(23, 19, 13, .2);
+      --ok: #257a49;
+      --ok-bg: rgba(37, 122, 73, .12);
+      --bad: #b83831;
+      --bad-bg: rgba(184, 56, 49, .12);
+      --warn: #8a6412;
+      --warn-bg: rgba(156, 122, 43, .15);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font: 400 15px/1.45 var(--sans);
+      min-height: 100svh;
+      overflow-x: hidden;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    h1, h2, h3, .disp {
+      font-family: var(--d);
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: .02em;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: var(--ink);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-right: auto;
+      min-width: 0;
+    }
+
+    .brand b {
+      font: 900 26px/1 var(--d);
+      color: var(--gold2);
+      letter-spacing: .06em;
+    }
+
+    .brand span {
+      font: 700 12px/1 var(--d);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font: 700 12px/1 var(--d);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    .live-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mute);
+      display: block;
+    }
+
+    .live-pill.on { color: var(--ok); border-color: rgba(63, 166, 106, .45); }
+    .live-pill.on i { background: var(--ok); box-shadow: 0 0 0 0 rgba(63, 166, 106, .6); animation: pulse 2s infinite; }
+    .live-pill.err { color: var(--bad); border-color: rgba(224, 90, 82, .45); }
+    .live-pill.err i { background: var(--bad); }
+    .live-pill.demo { color: var(--gold2); border-color: var(--gold); }
+    .live-pill.demo i { background: var(--gold2); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(63, 166, 106, .6); }
+      70% { box-shadow: 0 0 0 6px rgba(63, 166, 106, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(63, 166, 106, 0); }
+    }
+
+    .icon-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--paper);
+      font: 700 13px/1 var(--d);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover { border-color: var(--gold2); color: var(--gold2); }
+
+    /* Auth screen */
+    .auth-wrap {
+      min-height: calc(100svh - 60px);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px 24px;
+    }
+
+    .auth-card .kicker {
+      font: 700 12px/1 var(--d);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold2);
+      margin: 0 0 6px;
+    }
+
+    .auth-card h1 { font-size: 40px; line-height: .95; margin-bottom: 8px; }
+    .auth-card .sub { color: var(--mute); font-size: 14px; margin: 0 0 22px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label {
+      font: 700 12px/1 var(--d);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--ink);
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--gold2); }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--gold2);
+      background: var(--gold2);
+      color: var(--ink);
+      font: 900 16px/1 var(--d);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .btn-primary:disabled { opacity: .6; cursor: wait; }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px dashed var(--line);
+      background: transparent;
+      color: var(--mute);
+      font: 700 13px/1 var(--d);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .btn-ghost:hover { color: var(--gold2); border-color: var(--gold2); }
+
+    .err-box {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border-left: 3px solid var(--bad);
+      background: var(--bad-bg);
+      font-size: 13px;
+      color: var(--paper);
+    }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      background: var(--warn-bg);
+      font-size: 13px;
+    }
+
+    /* Main container */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px calc(90px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      font: 700 11px/1 var(--d);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .stat b {
+      display: block;
+      margin-top: 6px;
+      font: 900 30px/1 var(--d);
+      font-variant-numeric: tabular-nums;
+      color: var(--paper);
+    }
+
+    .stat.pending b { color: var(--warn); }
+    .stat.confirmed b { color: var(--ok); }
+    .stat.rev b { color: var(--gold2); }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--mute);
+      font: 700 13px/1 var(--d);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab.active {
+      background: var(--gold2);
+      border-color: var(--gold2);
+      color: var(--ink);
+    }
+
+    .tab em {
+      font-style: normal;
+      font-size: 12px;
+      opacity: .85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-row input:focus { border-color: var(--gold2); }
+
+    /* Desktop table / Mobile cards */
+    .order-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 12px 16px;
+      align-items: center;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .order-card.s-pending { border-left-color: var(--warn); }
+    .order-card.s-confirmed { border-left-color: var(--ok); }
+    .order-card.s-rejected { border-left-color: var(--bad); }
+    .order-card.flash { animation: flashRow 1.4s ease; }
+
+    @keyframes flashRow {
+      0% { background: rgba(230, 200, 120, .28); }
+      100% { background: var(--surface); }
+    }
+
+    .buyer-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .buyer-meta { font-size: 13px; color: var(--mute); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font: 700 11px/1 var(--d);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .badge.pending { background: var(--warn-bg); color: var(--warn); }
+    .badge.confirmed { background: var(--ok-bg); color: var(--ok); }
+    .badge.rejected { background: var(--bad-bg); color: var(--bad); }
+    .badge.dup { background: var(--bad-bg); color: var(--bad); border: 1px solid rgba(224, 90, 82, .45); }
+
+    .kit-line { overflow-wrap: anywhere; font: 900 20px/1.1 var(--d); letter-spacing: .04em; color: var(--paper); }
+    .kit-sub { font-size: 13px; color: var(--mute); margin-top: 3px; }
+
+    .pay-amt { font: 900 22px/1.1 var(--d); color: var(--gold2); font-variant-numeric: tabular-nums; }
+    .utr-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font: 500 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--paper);
+      word-break: break-all;
+    }
+
+    .copy-mini {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--mute);
+      font-size: 11px;
+    }
+
+    .copy-mini:hover { color: var(--gold2); border-color: var(--gold2); }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .act-btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font: 700 13px/1 var(--d);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .act-btn:disabled { opacity: .5; cursor: wait; }
+    .act-btn.accept { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .act-btn.reject { border-color: rgba(224, 90, 82, .6); color: var(--bad); }
+    .act-btn.reject:hover { background: var(--bad-bg); }
+    .act-btn.wa { border-color: rgba(63, 166, 106, .55); color: var(--ok); }
+    .act-btn.wa:hover { background: var(--ok-bg); }
+
+    /* Size tally */
+    .tally-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .size-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+
+    .size-box span {
+      display: block;
+      font: 700 14px/1 var(--d);
+      letter-spacing: .12em;
+      color: var(--mute);
+    }
+
+    .size-box b {
+      display: block;
+      margin-top: 8px;
+      font: 900 38px/1 var(--d);
+      color: var(--gold2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .size-box small { display: block; margin-top: 4px; font-size: 12px; color: var(--mute); }
+
+    .tally-note {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--mute);
+    }
+
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--mute);
+    }
+
+    /* Dialog */
+    dialog.adm-dlg {
+      width: min(94vw, 430px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 22px;
+    }
+
+    dialog.adm-dlg::backdrop { background: rgba(0, 0, 0, .72); }
+    dialog.adm-dlg h3 { font-size: 28px; text-transform: uppercase; margin-bottom: 6px; }
+    dialog.adm-dlg p { margin: 0 0 14px; font-size: 14px; color: var(--mute); }
+
+    .dlg-summary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .dlg-actions { display: flex; flex-direction: column; gap: 8px; }
+    .dlg-actions .act-btn { min-height: 44px; width: 100%; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 60;
+      width: min(94vw, 460px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+      font-size: 14px;
+    }
+
+    .toast.ok { border-left: 4px solid var(--ok); }
+    .toast.bad { border-left: 4px solid var(--bad); }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .order-card { grid-template-columns: 1fr 1fr; }
+      .row-actions { grid-column: 1 / -1; justify-content: stretch; }
+      .row-actions .act-btn { flex: 1; min-height: 42px; }
+      .tally-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .brand span { display: none; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat.rev { grid-column: 1 / -1; }
+      .order-card { grid-template-columns: 1fr; gap: 10px; }
+      .row-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .row-actions .act-btn.wa { grid-column: 1 / -1; }
+      /* a lone Accept or Reject takes the whole row */
+      .s-confirmed .row-actions .act-btn.reject, .s-rejected .row-actions .act-btn.accept { grid-column: 1 / -1; }
+      .icon-btn { padding: 0 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <b>COMPS</b>
+      <span>Order Admin</span>
+    </div>
+    <span class="live-pill" id="live-pill"><i></i><span id="live-text">Signed out</span></span>
+    <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle theme">Light</button>
+    <button type="button" class="icon-btn hidden" id="logout-btn">Sign out</button>
+  </header>
+
+  <section id="auth-view" class="auth-wrap">
+    <div class="auth-card">
+      <p class="kicker">DBIT · Euphoria 2027</p>
+      <h1>Admin Desk</h1>
+      <p class="sub">Sign in with your Supabase admin account to verify payments in real time.</p>
+      <p id="auth-err" class="err-box hidden" role="alert"></p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="username" placeholder="admin@dbit.in" required>
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">Sign in</button>
+      </form>
+      <button type="button" class="btn-ghost" id="demo-btn">Preview UI with sample orders</button>
+    </div>
+  </section>
+
+  <main id="app-view" class="main hidden">
+    <div id="demo-banner" class="demo-banner hidden">
+      <span><strong>Preview mode:</strong> Showing local sample data. Changes will not touch Supabase.</span>
+      <button type="button" class="icon-btn" id="exit-demo-btn">Exit</button>
+    </div>
+
+    <section class="stats" aria-label="Order metrics">
+      <div class="stat pending"><span>Pending</span><b id="st-pending">0</b></div>
+      <div class="stat confirmed"><span>Confirmed</span><b id="st-confirmed">0</b></div>
+      <div class="stat"><span>Rejected</span><b id="st-rejected">0</b></div>
+      <div class="stat"><span>Confirmed Jerseys</span><b id="st-jerseys">0</b></div>
+      <div class="stat rev"><span>Confirmed Revenue</span><b id="st-rev">₹0</b></div>
+    </section>
+
+    <div class="controls">
+      <nav class="tabs" id="tabs" aria-label="Filter orders">
+        <button type="button" class="tab active" data-tab="pending">Pending <em id="c-pending">0</em></button>
+        <button type="button" class="tab" data-tab="confirmed">Confirmed <em id="c-confirmed">0</em></button>
+        <button type="button" class="tab" data-tab="documented">Documented <em id="c-documented">0</em></button>
+        <button type="button" class="tab" data-tab="rejected">Rejected <em id="c-rejected">0</em></button>
+        <button type="button" class="tab" data-tab="all">All <em id="c-all">0</em></button>
+        <button type="button" class="tab" data-tab="sizes">Size Tally</button>
+      </nav>
+      <div class="search-row">
+        <input id="search-input" type="search" placeholder="Search name, phone, UTR, #no…" aria-label="Search orders">
+        <button type="button" class="icon-btn" id="refresh-btn" title="Refresh orders">Refresh</button>
+        <button type="button" class="icon-btn" id="export-btn" title="Download this page as Excel">Excel</button>
+      </div>
+    </div>
+
+    <section id="list-panel">
+      <div id="order-list" class="order-list"></div>
+      <div id="empty-state" class="empty hidden">No orders match this view yet.</div>
+    </section>
+
+    <section id="sizes-panel" class="hidden">
+      <div id="tally-grid" class="tally-grid"></div>
+      <div class="tally-note" id="tally-note"></div>
+    </section>
+  </main>
+
+  <dialog id="action-dlg" class="adm-dlg" aria-labelledby="dlg-title">
+    <h3 id="dlg-title">Confirm action</h3>
+    <p id="dlg-desc"></p>
+    <div id="dlg-summary" class="dlg-summary"></div>
+    <div class="dlg-actions">
+      <button type="button" class="act-btn accept" id="dlg-confirm-btn">Confirm</button>
+      <a class="act-btn wa hidden" id="dlg-wa-btn" target="_blank" rel="noopener">Send WhatsApp message</a>
+      <button type="button" class="act-btn" id="dlg-cancel-btn">Close</button>
+    </div>
+  </dialog>
+
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://vxaaafcfdvdrvhrfgylw.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_tVFtcyS1d0YVMtyWc-oxFA_jldYHzYf";
+      const TABLE_NAME = 'orders';
+      const SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+      const DEMO_ORDERS = [
+        { id: 'demo-1', full_name: 'Rohan Nair', phone: '9820112233', jersey_name: 'NAIR', jersey_number: '10', size: 'L', quantity: 1, amount: 300, transaction_id: '431209876543', status: 'pending', documented_at: null, created_at: new Date(Date.now() - 4 * 60000).toISOString() },
+        { id: 'demo-2', full_name: 'Aarav Kulkarni', phone: '9819445566', jersey_name: 'AARAV', jersey_number: '7', size: 'M', quantity: 2, amount: 600, transaction_id: '431209112233', status: 'pending', documented_at: null, created_at: new Date(Date.now() - 18 * 60000).toISOString() },
+        { id: 'demo-3', full_name: 'Sneha Patil', phone: '9765223344', jersey_name: 'SNEHA', jersey_number: '18', size: 'S', quantity: 1, amount: 300, transaction_id: '431188776655', status: 'confirmed', documented_at: null, created_at: new Date(Date.now() - 90 * 60000).toISOString() },
+        { id: 'demo-4', full_name: 'Kabir Mehta', phone: '9987001122', jersey_name: 'MEHTA', jersey_number: '99', size: 'XL', quantity: 1, amount: 300, transaction_id: '431100998877', status: 'rejected', documented_at: null, created_at: new Date(Date.now() - 240 * 60000).toISOString() }
+      ];
+
+      const $ = id => document.getElementById(id);
+      const state = {
+        mode: 'auth', // 'auth' | 'live' | 'demo'
+        orders: [],
+        tab: 'pending',
+        query: '',
+        busyIds: new Set(),
+        flashIds: new Set(),
+        channel: null,
+        client: null,
+        pendingAction: null
+      };
+
+      try {
+        if (localStorage.getItem('comps-theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+          $('theme-btn').textContent = 'Dark';
+        }
+      } catch (e) {}
+
+      $('theme-btn').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        $('theme-btn').textContent = next === 'light' ? 'Dark' : 'Light';
+        try { localStorage.setItem('comps-theme', next); } catch (e) {}
+      });
+
+      function setLiveBadge(cls, text) {
+        const pill = $('live-pill');
+        pill.className = 'live-pill' + (cls ? ' ' + cls : '');
+        $('live-text').textContent = text;
+      }
+
+      function toast(msg, kind, linkUrl, linkLabel) {
+        const wrap = $('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind ? ' ' + kind : '');
+        const span = document.createElement('span');
+        span.textContent = msg;
+        el.appendChild(span);
+        if (linkUrl) {
+          const a = document.createElement('a');
+          a.className = 'act-btn wa';
+          a.href = linkUrl;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = linkLabel || 'WhatsApp';
+          el.appendChild(a);
+        }
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), linkUrl ? 9000 : 3500);
+      }
+
+      function formatPhone(raw) {
+        const d = String(raw || '').replace(/\D/g, '');
+        if (d.length === 10) return '91' + d;
+        return d;
+      }
+
+      // type: 'confirmed' | 'rejected' | 'query'
+      function waMessage(order, type) {
+        const qty = Number(order.quantity) || 1;
+        const details = [
+          `• Name: ${order.full_name || ''}`,
+          `• Phone Number: ${order.phone || ''}`,
+          `• Jersey Name: ${String(order.jersey_name || '').toUpperCase()}`,
+          `• Jersey Number: ${order.jersey_number ?? ''}`,
+          `• Size: ${order.size || ''}`
+        ];
+        if (qty > 1) details.push(`• Quantity: ${qty}`);
+
+        if (type === 'confirmed') {
+          return [
+            'COMPS Jersey – Order & Invoice Confirmed ✅', '',
+            'Thank you for your order! Please review your details below:', '',
+            ...details, '',
+            `Amount Paid: ₹${order.amount}`,
+            'Status: Confirmed', '',
+            'If you spot any error in the spelling, number, or size, please reply within 24 hours so we can update it before printing.'
+          ].join('\n');
+        }
+        if (type === 'rejected') {
+          return [
+            'COMPS Jersey – Payment Not Received ❌', '',
+            'We have not received the payment for your order, so it has not been confirmed. Please review your details below:', '',
+            ...details, '',
+            `Amount Due: ₹${order.amount}`,
+            'Status: Rejected', '',
+            'To complete your order, please place it again here: https://compseuphoria2027-five.vercel.app/', '',
+            'If the amount has already been debited from your account, please do not pay again. Reply with a screenshot of the payment and we will verify it.'
+          ].join('\n');
+        }
+        const label = { confirmed: 'Confirmed', rejected: 'Rejected' }[order.status] || 'Payment Under Verification';
+        // "Query: " stays last, so the cursor lands there in WhatsApp and the question can be typed in
+        return [
+          'COMPS Jersey – Order Query ❓', '',
+          'We need a quick clarification regarding your order. Please review your details below and reply to the query at the end:', '',
+          ...details, '',
+          `Amount: ₹${order.amount}`,
+          `Status: ${label}`, '',
+          'Query: '
+        ].join('\n');
+      }
+
+      // On computers, open WhatsApp Web directly: the wa.me redirect can turn emoji into "�" there.
+      const IS_PHONE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+      function waUrl(order, type) {
+        const phone = formatPhone(order.phone);
+        const text = encodeURIComponent(waMessage(order, type));
+        return IS_PHONE
+          ? `https://wa.me/${phone}?text=${text}`
+          : `https://web.whatsapp.com/send?phone=${phone}&text=${text}`;
+      }
+
+      function formatTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      // Minimal .xlsx writer: an uncompressed zip of XML parts, no outside library.
+      // Text is stored as text, so phone numbers stay intact and nothing runs as a formula.
+      function crc32(bytes) {
+        let c = ~0;
+        for (let i = 0; i < bytes.length; i++) {
+          c ^= bytes[i];
+          for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+        }
+        return ~c >>> 0;
+      }
+
+      function zipStore(files) {
+        const enc = new TextEncoder();
+        const out = [], dir = [];
+        const le = (...pairs) => {
+          const bytes = [];
+          pairs.forEach(([v, n]) => { for (let i = 0; i < n; i++) bytes.push((v >>> (8 * i)) & 255); });
+          return new Uint8Array(bytes);
+        };
+        let offset = 0;
+        files.forEach(([name, text]) => {
+          const n = enc.encode(name), d = enc.encode(text);
+          const common = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [crc32(d), 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+          out.push(le([0x04034b50, 4], ...common), n, d);
+          dir.push(le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]), n);
+          offset += 30 + n.length + d.length;
+        });
+        const dirSize = dir.reduce((t, x) => t + x.length, 0);
+        const end = le([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [dirSize, 4], [offset, 4], [0, 2]);
+        return new Blob([...out, ...dir, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+
+      function makeXlsx(sheetName, rows, widths) {
+        const esc = v => String(v ?? '')
+          .replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const cell = (v, r) => typeof v === 'number'
+          ? `<c s="${r ? 0 : 1}"><v>${v}</v></c>`
+          : `<c t="inlineStr" s="${r ? 0 : 1}"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+        const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+        const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+        const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        const pkg = 'http://schemas.openxmlformats.org/package/2006';
+        const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+        return zipStore([
+          ['[Content_Types].xml', `${head}<Types xmlns="${pkg}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${type}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/></Types>`],
+          ['_rels/.rels', `${head}<Relationships xmlns="${pkg}/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+          ['xl/workbook.xml', `${head}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+          ['xl/_rels/workbook.xml.rels', `${head}<Relationships xmlns="${pkg}/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+          ['xl/styles.xml', `${head}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+          ['xl/worksheets/sheet1.xml', `${head}<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row>${row.map(v => cell(v, r)).join('')}</row>`).join('')}</sheetData></worksheet>`]
+        ]);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function markDocumented(orders) {
+        const stamp = new Date().toISOString();
+        if (state.mode === 'demo') {
+          orders.forEach(o => { o.documented_at = stamp; });
+          return orders.length;
+        }
+        if (!('documented_at' in orders[0])) {
+          throw new Error('add the documented_at column in Supabase first');
+        }
+        let moved = 0;
+        // in batches, so the request address does not get too long
+        for (let i = 0; i < orders.length; i += 100) {
+          const { data, error } = await state.client
+            .from(TABLE_NAME)
+            .update({ documented_at: stamp })
+            .in('id', orders.slice(i, i + 100).map(o => o.id))
+            .eq('status', 'confirmed')
+            .select();
+          if (error) throw error;
+          data.forEach(upsertOrder);
+          moved += data.length;
+        }
+        return moved;
+      }
+
+      function getDupUtrs() {
+        const counts = {};
+        state.orders.forEach(o => {
+          const u = String(o.transaction_id || '').trim();
+          if (u) counts[u] = (counts[u] || 0) + 1;
+        });
+        return new Set(Object.keys(counts).filter(k => counts[k] > 1));
+      }
+
+      function computeStats() {
+        let pending = 0, confirmed = 0, documented = 0, rejected = 0, jerseys = 0, revenue = 0;
+        const sizeMap = {};
+        SIZES.forEach(s => { sizeMap[s] = { qty: 0, orders: 0 }; });
+
+        state.orders.forEach(o => {
+          const q = Number(o.quantity) || 0;
+          const a = Number(o.amount) || 0;
+          if (o.status === 'pending') pending++;
+          else if (o.status === 'confirmed') {
+            confirmed++;
+            if (o.documented_at) documented++;
+            jerseys += q;
+            revenue += a;
+            if (!sizeMap[o.size]) sizeMap[o.size] = { qty: 0, orders: 0 };
+            sizeMap[o.size].qty += q;
+            sizeMap[o.size].orders += 1;
+          } else if (o.status === 'rejected') rejected++;
+        });
+
+        return { pending, confirmed, documented, rejected, total: state.orders.length, jerseys, revenue, sizeMap };
+      }
+
+      // Documented = confirmed orders already downloaded from the Confirmed tab
+      function inTab(o, tab) {
+        if (tab === 'all' || tab === 'sizes') return true;
+        if (tab === 'documented') return o.status === 'confirmed' && !!o.documented_at;
+        if (tab === 'confirmed') return o.status === 'confirmed' && !o.documented_at;
+        return o.status === tab;
+      }
+
+      function newestFirst(a, b) {
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      }
+
+      function filteredOrders() {
+        const q = state.query.trim().toLowerCase();
+        return state.orders
+          .filter(o => inTab(o, state.tab))
+          .filter(o => {
+            if (!q) return true;
+            return [o.full_name, o.phone, o.jersey_name, o.jersey_number, o.transaction_id, o.size, o.id]
+              .some(v => String(v || '').toLowerCase().includes(q));
+          })
+          .sort(newestFirst);
+      }
+
+      function render() {
+        const st = computeStats();
+        $('st-pending').textContent = st.pending;
+        $('st-confirmed').textContent = st.confirmed;
+        $('st-rejected').textContent = st.rejected;
+        $('st-jerseys').textContent = st.jerseys;
+        $('st-rev').textContent = '₹' + st.revenue.toLocaleString('en-IN');
+
+        $('c-pending').textContent = st.pending;
+        $('c-confirmed').textContent = st.confirmed - st.documented;
+        $('c-documented').textContent = st.documented;
+        $('c-rejected').textContent = st.rejected;
+        $('c-all').textContent = st.total;
+
+        $('tabs').querySelectorAll('.tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+
+        const showSizes = state.tab === 'sizes';
+        $('list-panel').classList.toggle('hidden', showSizes);
+        $('sizes-panel').classList.toggle('hidden', !showSizes);
+
+        if (showSizes) {
+          renderSizes(st);
+          return;
+        }
+
+        const list = $('order-list');
+        list.textContent = '';
+        const rows = filteredOrders();
+        $('empty-state').classList.toggle('hidden', rows.length > 0);
+        const dupUtrs = getDupUtrs();
+
+        rows.forEach(o => {
+          const card = document.createElement('article');
+          card.className = `order-card s-${o.status}` + (state.flashIds.has(o.id) ? ' flash' : '');
+
+          const c1 = document.createElement('div');
+          const nameLine = document.createElement('div');
+          nameLine.className = 'buyer-name';
+          const nameText = document.createElement('span');
+          nameText.textContent = o.full_name || 'Unknown';
+          const badge = document.createElement('span');
+          badge.className = `badge ${o.status}`;
+          badge.textContent = o.status;
+          nameLine.append(nameText, badge);
+          if (dupUtrs.has(String(o.transaction_id || '').trim())) {
+            const dbadge = document.createElement('span');
+            dbadge.className = 'badge dup';
+            dbadge.textContent = 'Dup UTR';
+            nameLine.appendChild(dbadge);
+          }
+          const meta = document.createElement('div');
+          meta.className = 'buyer-meta';
+          meta.textContent = `${o.phone || '—'} · ${formatTime(o.created_at)}`;
+          c1.append(nameLine, meta);
+
+          const c2 = document.createElement('div');
+          const kit = document.createElement('div');
+          kit.className = 'kit-line';
+          kit.textContent = `${String(o.jersey_name || '').toUpperCase()} #${o.jersey_number}`;
+          const ksub = document.createElement('div');
+          ksub.className = 'kit-sub';
+          ksub.textContent = `Size ${o.size} · Qty ${o.quantity}`;
+          c2.append(kit, ksub);
+
+          const c3 = document.createElement('div');
+          const amt = document.createElement('div');
+          amt.className = 'pay-amt';
+          amt.textContent = `₹${o.amount}`;
+          const utrRow = document.createElement('div');
+          utrRow.className = 'utr-row';
+          const utrVal = document.createElement('span');
+          utrVal.textContent = o.transaction_id || '—';
+          const cp = document.createElement('button');
+          cp.type = 'button';
+          cp.className = 'copy-mini';
+          cp.textContent = 'Copy';
+          cp.addEventListener('click', () => {
+            copyText(String(o.transaction_id || '')).then(() => toast('UTR copied', 'ok'));
+          });
+          utrRow.append(utrVal, cp);
+          c3.append(amt, utrRow);
+
+          const c4 = document.createElement('div');
+          c4.className = 'row-actions';
+          const busy = state.busyIds.has(o.id);
+
+          if (o.status !== 'confirmed') {
+            const acc = document.createElement('button');
+            acc.type = 'button';
+            acc.className = 'act-btn accept';
+            acc.textContent = busy ? 'Saving…' : 'Accept';
+            acc.disabled = busy;
+            acc.addEventListener('click', () => requestDecision(o, 'confirmed'));
+            c4.appendChild(acc);
+          }
+
+          if (o.status !== 'rejected') {
+            const rej = document.createElement('button');
+            rej.type = 'button';
+            rej.className = 'act-btn reject';
+            rej.textContent = 'Reject';
+            rej.disabled = busy;
+            rej.addEventListener('click', () => requestDecision(o, 'rejected'));
+            c4.appendChild(rej);
+          }
+
+          const addWa = (type, label) => {
+            const link = document.createElement('a');
+            link.className = 'act-btn wa';
+            link.href = waUrl(o, type);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = label;
+            c4.appendChild(link);
+          };
+          if (o.status === 'confirmed') addWa('confirmed', 'Send confirmation');
+          if (o.status === 'rejected') addWa('rejected', 'Send rejection');
+          addWa('query', 'Send query');
+
+          card.append(c1, c2, c3, c4);
+          list.appendChild(card);
+        });
+      }
+
+      function renderSizes(st) {
+        const grid = $('tally-grid');
+        grid.textContent = '';
+        Object.keys(st.sizeMap).forEach(sz => {
+          const item = st.sizeMap[sz];
+          const box = document.createElement('div');
+          box.className = 'size-box';
+          const label = document.createElement('span');
+          label.textContent = sz;
+          const num = document.createElement('b');
+          num.textContent = item.qty;
+          const sub = document.createElement('small');
+          sub.textContent = `${item.orders} ${item.orders === 1 ? 'order' : 'orders'}`;
+          box.append(label, num, sub);
+          grid.appendChild(box);
+        });
+        $('tally-note').textContent = `Confirmed totals only: ${st.jerseys} jerseys across ${st.confirmed} orders (₹${st.revenue.toLocaleString('en-IN')}). Pending orders (${st.pending}) are excluded until accepted.`;
+      }
+
+      function requestDecision(order, nextStatus) {
+        const dlg = $('action-dlg');
+        state.pendingAction = { order, nextStatus };
+        const isAccept = nextStatus === 'confirmed';
+        $('dlg-title').textContent = isAccept ? 'Accept order?' : 'Reject order?';
+        $('dlg-desc').textContent = isAccept
+          ? 'Verify the ₹' + order.amount + ' payment with UTR ' + order.transaction_id + ' arrived in your bank/UPI app before confirming.'
+          : 'This marks the order rejected on the customer page immediately.';
+        $('dlg-summary').textContent = `${order.full_name} · ${order.jersey_name} #${order.jersey_number} (${order.size} × ${order.quantity}) · ₹${order.amount}`;
+        const btn = $('dlg-confirm-btn');
+        btn.className = 'act-btn ' + (isAccept ? 'accept' : 'reject');
+        btn.textContent = isAccept ? 'Yes, confirm payment' : 'Yes, reject order';
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        $('dlg-wa-btn').classList.add('hidden');
+        $('dlg-cancel-btn').textContent = 'Cancel';
+        if (dlg.showModal) dlg.showModal();
+        else dlg.setAttribute('open', '');
+      }
+
+      function closeDialog() {
+        const dlg = $('action-dlg');
+        if (dlg.close) dlg.close();
+        else dlg.removeAttribute('open');
+        state.pendingAction = null;
+      }
+
+      $('dlg-cancel-btn').addEventListener('click', closeDialog);
+
+      $('dlg-confirm-btn').addEventListener('click', async () => {
+        if (!state.pendingAction) return;
+        const { order, nextStatus } = state.pendingAction;
+        const btn = $('dlg-confirm-btn');
+        btn.disabled = true;
+        btn.textContent = 'Updating…';
+        state.busyIds.add(order.id);
+        render();
+
+        try {
+          if (state.mode === 'demo') {
+            order.status = nextStatus;
+            order.documented_at = null;
+          } else {
+            const { data, error } = await state.client
+              .from(TABLE_NAME)
+              .update('documented_at' in order ? { status: nextStatus, documented_at: null } : { status: nextStatus })
+              .eq('id', order.id)
+              .select()
+              .single();
+            if (error) throw error;
+            upsertOrder(data);
+          }
+
+          state.flashIds.add(order.id);
+          setTimeout(() => state.flashIds.delete(order.id), 1500);
+
+          const link = waUrl(order, nextStatus);
+          btn.classList.add('hidden');
+          $('dlg-title').textContent = nextStatus === 'confirmed' ? 'Order confirmed' : 'Order rejected';
+          $('dlg-desc').textContent = 'Status saved. Tap below to send the pre-filled WhatsApp update to ' + order.full_name + '.';
+          const waBtn = $('dlg-wa-btn');
+          waBtn.href = link;
+          waBtn.textContent = nextStatus === 'confirmed' ? 'Send confirmation on WhatsApp' : 'Send rejection on WhatsApp';
+          waBtn.classList.remove('hidden');
+          $('dlg-cancel-btn').textContent = 'Done';
+          toast(
+            nextStatus === 'confirmed' ? `Confirmed ${order.full_name}` : `Rejected ${order.full_name}`,
+            nextStatus === 'confirmed' ? 'ok' : 'bad'
+          );
+        } catch (err) {
+          toast('Update failed: ' + (err.message || 'Check admin permissions'), 'bad');
+          closeDialog();
+        } finally {
+          state.busyIds.delete(order.id);
+          render();
+        }
+      });
+
+      function upsertOrder(row) {
+        if (!row || !row.id) return;
+        const idx = state.orders.findIndex(o => o.id === row.id);
+        if (idx >= 0) state.orders[idx] = row;
+        else state.orders.unshift(row);
+      }
+
+      async function fetchOrders() {
+        if (state.mode !== 'live' || !state.client) return;
+        const { data, error } = await state.client
+          .from(TABLE_NAME)
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(1000);
+        if (error) {
+          toast('Failed to load orders: ' + error.message, 'bad');
+          setLiveBadge('err', 'Access error');
+          return;
+        }
+        state.orders = data || [];
+        render();
+      }
+
+      function subscribeRealtime() {
+        if (!state.client) return;
+        if (state.channel) {
+          state.client.removeChannel(state.channel);
+          state.channel = null;
+        }
+        setLiveBadge('', 'Connecting');
+        state.channel = state.client
+          .channel('comps-orders-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, payload => {
+            if (payload.eventType === 'DELETE') {
+              state.orders = state.orders.filter(o => o.id !== payload.old.id);
+            } else {
+              upsertOrder(payload.new);
+              state.flashIds.add(payload.new.id);
+              setTimeout(() => state.flashIds.delete(payload.new.id), 1500);
+              if (payload.eventType === 'INSERT') {
+                toast(`New order: ${payload.new.full_name} (₹${payload.new.amount})`, 'ok');
+              }
+            }
+            render();
+          })
+          .subscribe(status => {
+            if (status === 'SUBSCRIBED') setLiveBadge('on', 'Live');
+            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLiveBadge('err', 'Offline');
+            else setLiveBadge('', 'Syncing');
+          });
+      }
+
+      function showApp(mode) {
+        state.mode = mode;
+        $('auth-view').classList.add('hidden');
+        $('app-view').classList.remove('hidden');
+        $('logout-btn').classList.toggle('hidden', mode !== 'live');
+        $('demo-banner').classList.toggle('hidden', mode !== 'demo');
+        if (mode === 'demo') {
+          setLiveBadge('demo', 'Preview');
+          state.orders = DEMO_ORDERS.map(o => ({ ...o }));
+          render();
+        }
+      }
+
+      function showAuth(errMsg) {
+        state.mode = 'auth';
+        if (state.channel && state.client) {
+          state.client.removeChannel(state.channel);
+          state.channel = null;
+        }
+        $('app-view').classList.add('hidden');
+        $('auth-view').classList.remove('hidden');
+        $('logout-btn').classList.add('hidden');
+        setLiveBadge('', 'Signed out');
+        const box = $('auth-err');
+        if (errMsg) {
+          box.textContent = errMsg;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      $('tabs').addEventListener('click', e => {
+        const btn = e.target.closest('.tab');
+        if (!btn) return;
+        state.tab = btn.dataset.tab;
+        render();
+      });
+
+      $('search-input').addEventListener('input', e => {
+        state.query = e.target.value;
+        render();
+      });
+
+      $('refresh-btn').addEventListener('click', () => {
+        if (state.mode === 'demo') toast('Sample data is up to date', 'ok');
+        else fetchOrders().then(() => toast('Synced with Supabase', 'ok'));
+      });
+
+      // Downloads every order on the current tab (a search does not narrow it)
+      $('export-btn').addEventListener('click', async () => {
+        const tab = state.tab;
+        const label = { pending: 'Pending', confirmed: 'Confirmed', documented: 'Documented', rejected: 'Rejected', all: 'All', sizes: 'Size Tally' }[tab];
+        const orders = state.orders.filter(o => inTab(o, tab)).sort(newestFirst);
+        let rows, widths;
+
+        if (tab === 'sizes') {
+          const { sizeMap, jerseys } = computeStats();
+          if (!jerseys) return toast('No confirmed jerseys to export yet', 'bad');
+          rows = [['Size', 'Jerseys', 'Orders']].concat(Object.keys(sizeMap).map(sz => [sz, sizeMap[sz].qty, sizeMap[sz].orders]));
+          widths = [10, 12, 12];
+        } else {
+          if (!orders.length) return toast(`No orders on the ${label} tab to export`, 'bad');
+          rows = [['Full Name', 'Phone Number', 'Size']].concat(orders.map(o => [o.full_name || '', String(o.phone || ''), o.size || '']));
+          widths = [32, 18, 10];
+        }
+
+        const d = new Date();
+        const two = n => String(n).padStart(2, '0');
+        const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
+        const button = $('export-btn');
+        button.disabled = true;
+        try {
+          downloadBlob(makeXlsx(label, rows, widths), `comps-${label.toLowerCase().replace(' ', '-')}-${stamp}.xlsx`);
+          if (tab === 'confirmed') {
+            const moved = await markDocumented(orders);
+            if (moved < orders.length) throw new Error(`only ${moved} of ${orders.length} were updated`);
+            toast(`Downloaded and moved ${moved} to Documented`, 'ok');
+          } else {
+            toast(`Downloaded ${label} as Excel`, 'ok');
+          }
+        } catch (err) {
+          toast('Excel downloaded, but not moved to Documented: ' + (err.message || 'check admin permissions'), 'bad');
+        } finally {
+          button.disabled = false;
+          render();
+        }
+      });
+
+      $('demo-btn').addEventListener('click', () => showApp('demo'));
+      $('exit-demo-btn').addEventListener('click', () => showAuth());
+
+      $('logout-btn').addEventListener('click', async () => {
+        if (state.client) await state.client.auth.signOut();
+        state.orders = [];
+        showAuth();
+      });
+
+      $('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!state.client) {
+          showAuth('Supabase library failed to load. Check your internet connection.');
+          return;
+        }
+        const btn = $('login-btn');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        $('auth-err').classList.add('hidden');
+        try {
+          const { error } = await state.client.auth.signInWithPassword({
+            email: $('login-email').value.trim(),
+            password: $('login-pass').value
+          });
+          if (error) throw error;
+          showApp('live');
+          await fetchOrders();
+          subscribeRealtime();
+        } catch (err) {
+          showAuth(err.message || 'Sign in failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign in';
+        }
+      });
+
+      if (window.supabase && window.supabase.createClient) {
+        state.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+        state.client.auth.getSession().then(({ data }) => {
+          if (data && data.session) {
+            showApp('live');
+            fetchOrders();
+            subscribeRealtime();
+          }
+        }).catch(() => {});
+      }
+    })();
+  </script>
+</body>
+
+</html> 
